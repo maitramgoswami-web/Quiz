@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mathematics Quiz - Complex Numbers</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --bg-color: #f4f7f6;
+            --text-color: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 3px double #ddd;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            margin: 5px 0 0;
+            color: #7f8c8d;
+            font-weight: bold;
+        }
+
+        .question-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option-btn {
+            background-color: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background-color: #e2e8f0;
+            border-color: #94a3b8;
+        }
+
+        /* Correct selection states */
+        .option-btn.correct {
+            background-color: #d4edda !important;
+            border-color: var(--success-color) !important;
+            color: #155724 !important;
+            font-weight: bold;
+        }
+
+        /* Incorrect selection states */
+        .option-btn.wrong {
+            background-color: #f8d7da !important;
+            border-color: var(--error-color) !important;
+            color: #721c24 !important;
+            font-weight: bold;
+        }
+
+        .option-btn[disabled] {
+            cursor: not-allowed;
+        }
+
+        #result-section {
+            margin-top: 40px;
+            padding: 25px;
+            background: #edf2f7;
+            border-radius: 10px;
+            border-left: 6px solid var(--primary-color);
+            display: none;
+        }
+
+        .result-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 0;
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 32px;
+            font-weight: bold;
+            text-align: center;
+            color: var(--primary-color);
+            margin: 15px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .status-correct { color: var(--success-color); font-weight: bold; }
+        .status-wrong { color: var(--error-color); font-weight: bold; }
+        
+        .progress-bar-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background-color: #e2e8f0;
+            z-index: 1000;
+        }
+        
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-bar-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Mathematics - Section A (MCQ)</h1>
+            <p>Topic: Complex Numbers & Arguments</p>
+        </header>
+
+        <div id="quiz-container"></div>
+
+        <div id="result-section">
+            <h2 class="result-title">Quiz Completed!</h2>
+            <div class="score-display" id="final-score">Score: 0 / 40</div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Q. No.</th>
+                        <th>Status</th>
+                        <th>Marks</th>
+                    </tr>
+                </thead>
+                <tbody id="breakdown-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Quiz questions formatted to ensure proper MathJax execution
+        const quizData = [
+            {
+                id: 1,
+                question: "Convert the given complex number in polar form: \\( i \\)",
+                options: [
+                    "(A) \\( \\cos \\frac{\\pi}{2} + i \\sin \\frac{\\pi}{2} \\)",
+                    "(B) \\( \\cos \\pi + i \\sin \\pi \\)",
+                    "(C) \\( \\cos 0 + i \\sin 0 \\)",
+                    "(D) \\( \\cos \\frac{3\\pi}{2} + i \\sin \\frac{3\\pi}{2} \\)"
+                ],
+                correct: 1 // Option B
+            },
+            {
+                id: 2,
+                question: "If for complex numbers \\( z_1 \\) and \\( z_2, \\arg(z_1/z_2) = 0 \\), then \\( |z_1 - z_2| \\) is equal to",
+                options: [
+                    "(A) \\( |z_1| + |z_2| \\)",
+                    "(B) \\( |z_1| - |z_2| \\)",
+                    "(C) \\( ||z_1| - |z_2|| \\)",
+                    "(D) \\( 0 \\)"
+                ],
+                correct: 2 // Option C
+            },
+            {
+                id: 3,
+                question: "If the roots of the equation \\( z^2 - i = 0 \\) are \\( \\alpha \\) and \\( \\beta \\), then \\( |\\text{Arg }\\beta - \\text{Arg }\\alpha| = \\)",
+                options: [
+                    "(A) \\( 2\\pi \\)",
+                    "(B) \\( \\frac{\\pi}{2} \\)",
+                    "(C) \\( \\pi \\)",
+                    "(D) \\( \\frac{\\pi}{4} \\)"
+                ],
+                correct: 2 // Option C
+            },
+            {
+                id: 4,
+                question: "The amplitude (argument) of \\( (1+i)^5 \\) is",
+                options: [
+                    "(A) \\( \\frac{3\\pi}{4} \\)",
+                    "(B) \\( \\frac{-3\\pi}{4} \\)",
+                    "(C) \\( \\frac{-5\\pi}{4} \\)",
+                    "(D) \\( \\frac{5\\pi}{4} \\)"
+                ],
+                correct: 0 // Option A
+            },
+            {
+                id: 5,
+                question: "If \\( i = \\sqrt{-1} \\), then \\( \\text{Arg}\\left[\\frac{(1+i)^{2025}}{(1-i)^{2022}}\\right] = \\)",
+                options: [
+                    "(A) \\( \\frac{-\\pi}{4} \\)",
+                    "(B) \\( \\frac{\\pi}{4} \\)",
+                    "(C) \\( \\frac{3\\pi}{4} \\)",
+                    "(D) \\( \\frac{-3\\pi}{4} \\)"
+                ],
+                correct: 2 // Option C
+            },
+            {
+                id: 6,
+                question: "If \\( |z| = 4 \\) and \\( \\arg(z) = \\frac{5\\pi}{6} \\), then \\( z = \\)",
+                options: [
+                    "(A) \\( 2\\sqrt{3} - 2i \\)",
+                    "(B) \\( 2\\sqrt{3} + 2i \\)",
+                    "(C) \\( -2\\sqrt{3} + 2i \\)",
+                    "(D) \\( -\\sqrt{3} + i \\)"
+                ],
+                correct: 2 // Option C
+            },
+            {
+                id: 7,
+                question: "The sum of the argument of \\( z \\) and another complex number is \\( \\pi \\). The other complex number can be written as:",
+                options: [
+                    "(A) \\( \\bar{z} \\)",
+                    "(B) \\( -\\bar{z} \\)",
+                    "(C) \\( z \\)",
+                    "(D) \\( -z \\)"
+                ],
+                correct: 0 // Option A
+            },
+            {
+                id: 8,
+                question: "If \\( 0 < \\text{amp}(z) < \\pi \\), then \\( \\text{amp}(z) - \\text{amp}(-z) = \\)",
+                options: [
+                    "(A) \\( 0 \\)",
+                    "(B) \\( 2\\text{amp}(z) \\)",
+                    "(C) \\( \\pi \\)",
+                    "(D) \\( -\\pi \\)"
+                ],
+                correct: 3 // Option D
+            },
+            {
+                id: 9,
+                question: "The argument of \\( z = -1 - i\\sqrt{3} \\) is:",
+                options: [
+                    "(A) \\( \\frac{2\\pi}{3} \\)",
+                    "(B) \\( \\frac{\\pi}{3} \\)",
+                    "(C) \\( -\\frac{\\pi}{3} \\)",
+                    "(D) \\( -\\frac{2\\pi}{3} \\)"
+                ],
+                correct: 1 // Option B
+            },
+            {
+                id: 10,
+                question: "Argument of the complex number \\( z = \\frac{13-5i}{4-9i} \\), where \\( i = \\sqrt{-1} \\), is",
+                options: [
+                    "(A) \\( \\frac{\\pi}{4} \\)",
+                    "(B) \\( \\frac{\\pi}{2} \\)",
+                    "(C) \\( \\frac{\\pi}{6} \\)",
+                    "(D) \\( \\frac{\\pi}{3} \\)"
+                ],
+                correct: 1 // Option B
+            }
+        ];
+
+        let userAnswers = new Array(quizData.length).fill(null);
+
+        // Generate Quiz UI dynamically
+        const quizContainer = document.getElementById('quiz-container');
+        
+        quizData.forEach((q, qIndex) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `q-card-${qIndex}`;
+            
+            const qText = document.createElement('div');
+            qText.className = 'question-text';
+            qText.innerHTML = `(${q.id}) ${q.question}`;
+            card.appendChild(qText);
+            
+            const optionsGrid = document.createElement('div');
+            optionsGrid.className = 'options-grid';
+            
+            q.options.forEach((opt, oIndex) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = opt;
+                btn.onclick = () => handleOptionClick(qIndex, oIndex);
+                optionsGrid.appendChild(btn);
+            });
+            
+            card.appendChild(optionsGrid);
+            quizContainer.appendChild(card);
+        });
+
+        // Trigger MathJax to typeset the newly injected dynamic DOM options
+        if (window.MathJax && window.MathJax.typeset) {
+            window.MathJax.typeset();
+        }
+
+        // Function handling logic when an answer option is clicked
+        function handleOptionClick(qIndex, selectedIndex) {
+            if (userAnswers[qIndex] !== null) return; 
+
+            const question = quizData[qIndex];
+            const card = document.getElementById(`q-card-${qIndex}`);
+            const buttons = card.querySelectorAll('.option-btn');
+            
+            userAnswers[qIndex] = selectedIndex;
+
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true; 
+                if (idx === selectedIndex) {
+                    if (idx === question.correct) {
+                        btn.classList.add('correct');
+                    } else {
+                        btn.classList.add('wrong');
+                    }
+                }
+                if (idx === question.correct && idx !== selectedIndex) {
+                    btn.classList.add('correct');
+                    btn.style.opacity = '0.7'; 
+                }
+            });
+
+            updateProgressBar();
+            checkQuizCompletion();
+        }
+
+        function updateProgressBar() {
+            const attemptedCount = userAnswers.filter(ans => ans !== null).length;
+            const percentage = (attemptedCount / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = percentage + '%';
+        }
+
+        function checkQuizCompletion() {
+            const completed = userAnswers.every(ans => ans !== null);
+            if (!completed) return;
+
+            let totalScore = 0;
+            const breakdownBody = document.getElementById('breakdown-body');
+            breakdownBody.innerHTML = ''; 
+
+            quizData.forEach((q, index) => {
+                const isCorrect = userAnswers[index] === q.correct;
+                const marks = isCorrect ? 4 : -1;
+                totalScore += marks;
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>Question ${q.id}</strong></td>
+                    <td class="${isCorrect ? 'status-correct' : 'status-wrong'}">${isCorrect ? 'Correct' : 'Incorrect'}</td>
+                    <td>${marks > 0 ? '+' + marks : marks}</td>
+                `;
+                breakdownBody.appendChild(row);
+            });
+
+            document.getElementById('final-score').innerText = `Final Score: ${totalScore} / 40`;
+            
+            const resultSec = document.getElementById('result-section');
+            resultSec.style.display = 'block';
+            resultSec.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
